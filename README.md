@@ -101,6 +101,12 @@ All entities inherit from `BaseEntity` which provides `Id (Guid)`, `CreatedAt`, 
 | POST | `/api/auth/register` | Public | Register a new user (Admin / Sales / Viewer) |
 | POST | `/api/auth/login` | Public | Login and receive a JWT token |
 
+### Health
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/health` | Public | Liveness/readiness probe; checks database connectivity |
+
 ### Contacts
 
 | Method | Endpoint | Roles | Description |
@@ -250,12 +256,17 @@ The seed also creates **5 sample companies**, **10 contacts**, **5 opportunities
 ## Running Tests
 
 ```bash
-# Run all unit tests
+# Run everything (unit + integration)
+dotnet test CRM.API.sln
+
+# Run only unit tests
 dotnet test tests/CRM.UnitTests/
 
 # Run with detailed output
 dotnet test tests/CRM.UnitTests/ --logger "console;verbosity=detailed"
 ```
+
+Integration tests (`tests/CRM.IntegrationTests`) boot the real API in-process with `WebApplicationFactory`, swap SQL Server for the EF Core InMemory provider, and exercise auth, role-based authorization, companies and `/health`.
 
 The unit test suite covers:
 
@@ -270,14 +281,16 @@ The unit test suite covers:
 ## Future Improvements
 
 - [ ] Refresh token support (sliding JWT expiry)
-- [ ] Integration test suite with `WebApplicationFactory` and testcontainers
+- [x] Integration test suite with `WebApplicationFactory` (EF Core InMemory)
+- [ ] Integration tests against a real SQL Server using testcontainers
 - [ ] EF Core `UpdatedAt` auto-stamp via `SaveChanges` interceptor
 - [ ] `PATCH` endpoints for partial updates
 - [ ] Rate limiting middleware
 - [ ] Response caching for read-heavy queries
 - [ ] OpenTelemetry tracing
-- [ ] CI/CD pipeline (GitHub Actions — build, test, push image)
-- [ ] Health check endpoint (`/health`) with DB connectivity probe
+- [x] CI pipeline (GitHub Actions — restore, build, test)
+- [ ] CD: build and push the Docker image
+- [x] Health check endpoint (`/health`) with DB connectivity probe
 
 ---
 
