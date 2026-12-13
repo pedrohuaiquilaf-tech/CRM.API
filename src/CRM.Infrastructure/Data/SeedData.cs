@@ -18,7 +18,10 @@ public static class SeedData
 
         try
         {
-            await context.Database.MigrateAsync();
+            if (context.Database.IsRelational())
+                await context.Database.MigrateAsync();
+            else
+                await context.Database.EnsureCreatedAsync(); // e.g. InMemory provider used by integration tests
         }
         catch (Exception ex)
         {
